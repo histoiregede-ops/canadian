@@ -37,7 +37,7 @@
         <span class="kpi-trend positive">+14%</span>
       </div>
       <p class="kpi-label">Entrées totales</p>
-      <p class="kpi-value">{{ summary.revenue | number:'1.0-0' }}<span>FCFA</span></p>
+      <p class="kpi-value">{{ formatAmount(summary.revenue) }}<span>FCFA</span></p>
       <div class="kpi-bar"><i style="width: 72%"></i></div>
       <p class="kpi-foot"><span class="dot dot-success"></span> Flux entrants</p>
     </article>
@@ -47,7 +47,7 @@
         <span class="kpi-trend negative">−6%</span>
       </div>
       <p class="kpi-label">Sorties totales</p>
-      <p class="kpi-value">{{ summary.expense | number:'1.0-0' }}<span>FCFA</span></p>
+      <p class="kpi-value">{{ formatAmount(summary.expense) }}<span>FCFA</span></p>
       <div class="kpi-bar"><i style="width: 38%"></i></div>
       <p class="kpi-foot"><span class="dot dot-danger"></span> Flux sortants</p>
     </article>
@@ -59,7 +59,7 @@
         </span>
       </div>
       <p class="kpi-label">Solde net</p>
-      <p class="kpi-value">{{ summary.balance | number:'1.0-0' }}<span>FCFA</span></p>
+      <p class="kpi-value">{{ formatAmount(summary.balance) }}<span>FCFA</span></p>
       <div class="kpi-bar"><i [style.width.%]="summary.balance >= 0 ? 65 : 35"></i></div>
       <p class="kpi-foot">Période sélectionnée</p>
     </article>
@@ -139,21 +139,21 @@
         <div class="summary-icon">↗</div>
         <div class="summary-text">
           <span class="summary-label">Entrées</span>
-          <strong class="summary-value">+{{ fluxData.income | number:'1.0-0' }} <span>FCFA</span></strong>
+          <strong class="summary-value">+{{ formatAmount(fluxData.income) }} <span>FCFA</span></strong>
         </div>
       </div>
       <div class="summary-item summary-expense">
         <div class="summary-icon">↘</div>
         <div class="summary-text">
           <span class="summary-label">Sorties</span>
-          <strong class="summary-value">−{{ fluxData.expense | number:'1.0-0' }} <span>FCFA</span></strong>
+          <strong class="summary-value">−{{ formatAmount(fluxData.expense) }} <span>FCFA</span></strong>
         </div>
       </div>
       <div class="summary-item summary-balance" [class.positive]="fluxData.balance >= 0" [class.negative]="fluxData.balance < 0">
         <div class="summary-icon">◈</div>
         <div class="summary-text">
           <span class="summary-label">Solde net</span>
-          <strong class="summary-value">{{ fluxData.balance | number:'1.0-0' }} <span>FCFA</span></strong>
+          <strong class="summary-value">{{ formatAmount(fluxData.balance) }} <span>FCFA</span></strong>
         </div>
       </div>
     </div>
@@ -191,7 +191,7 @@
               </span>
             </td>
             <td class="td-amount" [class.amount-income]="t.type==='income'" [class.amount-expense]="t.type==='expense'">
-              <span class="amount-sign">{{ t.type==='income' ? '+' : '−' }}</span>{{ t.amount | number:'1.0-0' }}<span class="amount-ccy">FCFA</span>
+              <span class="amount-sign">{{ t.type==='income' ? '+' : '−' }}</span>{{ formatAmount(t.amount) }}<span class="amount-ccy">FCFA</span>
             </td>
             <td class="td-comment">
               <span class="comment-text" [title]="t.comment || ''">{{ t.comment || '—' }}</span>

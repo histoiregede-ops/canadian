@@ -73,6 +73,12 @@ export class AccountingComponent implements OnInit {
     return type === 'income' ? 'Entrée' : 'Sortie';
   }
 
+  formatAmount(amount: number): string {
+    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
+      .format(Math.round(Number(amount) || 0))
+      .replace(/[\u00a0\u202f]/g, ' ');
+  }
+
   // Helpers for new design
   today(): string {
     return new Date().toISOString().split('T')[0];
@@ -109,9 +115,9 @@ export class AccountingComponent implements OnInit {
     doc.text(`Période: ${this.selectedStart} au ${this.selectedEnd}`, 14, 28);
 
     const totals = [
-      ['Entrées', `${this.fluxData.income.toLocaleString()} FCFA`],
-      ['Sorties', `${this.fluxData.expense.toLocaleString()} FCFA`],
-      ['Solde', `${this.fluxData.balance.toLocaleString()} FCFA`]
+      ['Entrées', `${this.formatAmount(this.fluxData.income)} FCFA`],
+      ['Sorties', `${this.formatAmount(this.fluxData.expense)} FCFA`],
+      ['Solde', `${this.formatAmount(this.fluxData.balance)} FCFA`]
     ];
 
     autoTable(doc, {
@@ -123,16 +129,17 @@ export class AccountingComponent implements OnInit {
     });
 
     const rows = this.fluxData.transactions.map(t => ([
+      t.date ? new Date(t.date).toLocaleDateString('fr-FR') : '',
       t.time || '',
       t.description,
       this.formatType(t.type),
-      `${t.amount.toLocaleString()} FCFA`,
+      `${this.formatAmount(t.amount)} FCFA`,
       t.comment || ''
     ]));
 
     autoTable(doc, {
       startY: (doc as any).lastAutoTable.finalY + 10,
-      head: [['Heure', 'Description', 'Type', 'Montant', 'Commentaire']],
+      head: [['Date', 'Heure', 'Description', 'Type', 'Montant', 'Commentaire']],
       body: rows,
       theme: 'striped',
       headStyles: { fillColor: [37, 99, 235] },

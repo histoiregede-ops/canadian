@@ -202,6 +202,7 @@ router.get('/flux-journalier', authenticate, authorize('admin'), async (req, res
       const d = new Date(t.date);
       return {
         id: t.id,
+        date: t.date,
         time: d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
         description: t.description,
         type: t.type,
