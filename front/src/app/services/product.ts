@@ -93,9 +93,9 @@ export class ProductService {
   }
 
   private loadAllProducts(): Observable<Product[]> {
-    // Le backend supporte limit jusqu'à 500 : un seul appel pour ~400 produits au lieu de N pages avec délais de 500ms.
-    // Réduit le temps de chargement de ~5-10s à <1s pour le catalogue complet.
-    return this.tryLoadWithLimit(500).pipe(
+    // Le backend accepte maintenant des catalogues plus larges sans être bloqué à 500 produits.
+    // Cela couvre les catalogues de ~571 produits en une seule requête sans retomber sur la pagination.
+    return this.tryLoadWithLimit(1000).pipe(
       catchError(() => this.tryLoadWithLimit(20))
     );
   }
@@ -105,7 +105,7 @@ export class ProductService {
     return this.http.get<any>(this.apiUrl, { params }).pipe(
       timeout(15000),
       catchError((err: any) => {
-        if (err?.status === 429 && limit === 500) {
+        if (err?.status === 429 && limit === 1000) {
           // Fallback sur 429 : réessaie avec limit=20
           console.warn('[ProductService] 429 détecté, fallback limit=20');
           return this.tryLoadWithLimit(20);

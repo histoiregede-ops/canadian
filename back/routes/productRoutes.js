@@ -163,10 +163,10 @@ router.get('/', async (req, res) => {
   try {
     const t0 = Date.now();
     const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(20, Math.max(1, parseInt(req.query.limit) || 20)); // limite 20 par défaut en prod pour réduire payload 67KB-> ~13KB
-    // supporte jusqu'à 500 pour les 400+ produits (paginé si besoin)
-    const requestedLimit = Math.min(500, Math.max(1, parseInt(req.query.limit) || 20));
-    const effectiveLimit = requestedLimit;
+    const requestedLimit = Math.max(1, parseInt(req.query.limit) || 20);
+    // On garde un plafond raisonnable pour éviter les gros payloads, mais on enlève la limite artificielle à 500
+    // qui empêchait l'affichage des catalogues de 571 produits.
+    const effectiveLimit = Math.min(requestedLimit, 1000);
     const offset = (page - 1) * effectiveLimit;
     const cacheKey = `${page}:${effectiveLimit}`;
 
