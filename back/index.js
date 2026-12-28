@@ -42,6 +42,7 @@ const allowedOrigins = [
   'https://canada-erp.vercel.app',
   'https://canada-erp-frontend.onrender.com',
   'https://canadian-shop.onrender.com',
+  'https://canadian-interface.onrender.com',
   'https://shop.monsite.com',
   process.env.FRONTEND_URL,
   process.env.FRONTEND_URL_SHOP

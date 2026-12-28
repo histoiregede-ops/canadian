@@ -26,6 +26,9 @@ router.post('/register', authenticate, authorize('admin'), async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Nom d\'utilisateur et mot de passe requis' });
+    }
     console.log(`Login attempt for: ${username}`);
     const user = await User.findOne({ where: { username } });
 

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { TimeoutError } from 'rxjs';
 import { AuthService } from '../../services/auth';
 
 @Component({
@@ -35,6 +36,7 @@ export class LoginComponent {
 
   onSubmit(event: Event): void {
     event.preventDefault();
+    if (this.loading) return;
     this.loading = true;
     this.errorMessage = '';
 
@@ -44,9 +46,11 @@ export class LoginComponent {
         // Staff toujours redirigé vers son espace selon son rôle, jamais vers le shop
         this.router.navigate([this.getDefaultStaffRoute()]);
       },
-      error: () => {
+      error: (error: unknown) => {
         this.loading = false;
-        this.errorMessage = 'Identifiants invalides. Veuillez réessayer.';
+        this.errorMessage = error instanceof TimeoutError
+          ? 'Le serveur met trop longtemps à répondre. Veuillez réessayer.'
+          : 'Identifiants invalides ou serveur indisponible. Veuillez réessayer.';
       }
     });
   }

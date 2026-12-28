@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 heures
@@ -18,6 +18,7 @@ export class AuthService {
 
   login(credentials: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
+      timeout(30000),
       tap(res => {
         if (res.token) {
           this.setToken(res.token);
