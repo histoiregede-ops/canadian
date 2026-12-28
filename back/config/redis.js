@@ -1,12 +1,14 @@
 const Redis = require('ioredis');
 require('dotenv').config();
 
-const redisConfig = {
-  host: process.env.REDIS_HOST || 'localhost',
-  port: process.env.REDIS_PORT || 6379,
-  password: process.env.REDIS_PASSWORD || null,
-  db: process.env.REDIS_DB || 0,
-  keyPrefix: process.env.REDIS_KEY_PREFIX || 'canadian:',
+const redisUrl = process.env.REDIS_URL;
+const redisHost = process.env.REDIS_HOST;
+const redisKeyPrefix = process.env.REDIS_KEY_PREFIX || 'canadian:';
+const redisOptions = {
+  port: Number(process.env.REDIS_PORT || 6379),
+  password: process.env.REDIS_PASSWORD || undefined,
+  db: Number(process.env.REDIS_DB || 0),
+  keyPrefix: redisKeyPrefix,
   retryStrategy: (times) => {
     // Retry after increasing delays up to max 2 seconds
     return Math.min(times * 50, 2000);
@@ -18,10 +20,23 @@ const redisConfig = {
 // Create Redis client
 let redisClient = null;
 let redisIsConnected = false;
+let redisInitializationAttempted = false;
 
 function initRedis() {
+  if (redisInitializationAttempted) {
+    return redisClient;
+  }
+  redisInitializationAttempted = true;
+
+  if (!redisUrl && !redisHost) {
+    console.info('[Redis] Disabled: set REDIS_URL or REDIS_HOST to enable Redis caching.');
+    return null;
+  }
+
   try {
-    redisClient = new Redis(redisConfig);
+    redisClient = redisUrl
+      ? new Redis(redisUrl, redisOptions)
+      : new Redis({ ...redisOptions, host: redisHost });
     
     redisClient.on('connect', () => {
       redisIsConnected = true;
@@ -33,7 +48,7 @@ function initRedis() {
     });
     
     redisClient.on('error', (err) => {
-      console.error('[Redis] Connection error:', err.message);
+      console.error('[Redis] Connection error:', err.message || err.code || 'Unknown Redis error');
       redisIsConnected = false;
     });
     
@@ -116,7 +131,7 @@ const cache = {
   async clearPrefix() {
     if (!isRedisAvailable()) return false;
     try {
-      const keys = await redisClient.keys(`${redisConfig.keyPrefix}*`);
+      const keys = await redisClient.keys(`${redisKeyPrefix}*`);
       if (keys.length > 0) {
         await redisClient.del(...keys);
       }
