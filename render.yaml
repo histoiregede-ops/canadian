@@ -45,15 +45,17 @@ services:
       - key: DB_DIALECT
         value: mysql
       - key: DB_HOST
-        sync: false
+        value: mysql-3309d712-devtech104-8c0a.h.aivencloud.com
       - key: DB_PORT
-        value: 3306
+        value: 17707
       - key: DB_USER
-        sync: false
+        value: avnadmin
       - key: DB_PASS
         sync: false
       - key: DB_NAME
-        sync: false
+        value: defaultdb
+      - key: DB_SSL
+        value: true
 
       # ── JWT (généré automatiquement au premier déploiement) ──
       - key: JWT_SECRET
