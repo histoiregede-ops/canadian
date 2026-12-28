@@ -17,7 +17,15 @@ const getConfig = (env) => {
     database: process.env.DB_NAME || 'solar_erp',
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT || '3306', 10),
-    logging: false
+    logging: false,
+    ...(process.env.DB_SSL === 'true' && {
+      dialectOptions: {
+        ssl: {
+          require: true,
+          rejectUnauthorized: false
+        }
+      }
+    })
   };
 };
 

@@ -53,6 +53,9 @@ module.exports = {
     }
 
     const addColumnIfMissing = async (table, column, definition) => {
+      const tables = await queryInterface.showAllTables();
+      if (!tables.includes(table)) return;
+
       const tableInfo = await queryInterface.describeTable(table);
       if (!tableInfo[column]) {
         await queryInterface.addColumn(table, column, definition);
@@ -76,6 +79,9 @@ module.exports = {
     await queryInterface.dropTable('AuditLogs');
 
     const removeColumnIfExists = async (table, column) => {
+      const tables = await queryInterface.showAllTables();
+      if (!tables.includes(table)) return;
+
       const tableInfo = await queryInterface.describeTable(table);
       if (tableInfo[column]) {
         await queryInterface.removeColumn(table, column);
